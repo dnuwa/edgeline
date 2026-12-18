@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { NeedAccount, useApp } from '@/components/AppShell';
+import { NoAccount, useApp } from '@/components/AppShell';
 import { ghostButtonCls, inputCls } from '@/components/ui';
 import { api, type TradeRow } from '@/lib/api';
 import { SESSION_NAMES, dateTime, duration, money, pnlClass } from '@/lib/format';
 
 export default function TradesPage() {
-  const { account, accounts, timeZone } = useApp();
+  const { account, timeZone } = useApp();
   const [trades, setTrades] = useState<TradeRow[] | null>(null);
   const [onlyBroken, setOnlyBroken] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export default function TradesPage() {
     [trades, onlyBroken],
   );
 
-  if (!account) return accounts.length ? null : <NeedAccount />;
+  if (!account) return <NoAccount />;
   if (error) return <p className="text-rose-300">{error}</p>;
   if (!trades) return <p className="text-slate-400">Loading…</p>;
 

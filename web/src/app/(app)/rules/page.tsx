@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useApp } from '@/components/AppShell';
+import { Loading, useApp } from '@/components/AppShell';
 import { Card, Field, buttonCls, inputCls } from '@/components/ui';
 import { api, type Rules, type SessionKey } from '@/lib/api';
 import { SESSION_NAMES, sessionHours } from '@/lib/format';
@@ -16,7 +16,7 @@ export default function RulesPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  if (!r) return <p className="text-slate-400">Loading…</p>;
+  if (!r) return <Loading />;
 
   const num = (k: keyof Rules) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setR({ ...r, [k]: e.target.value === '' ? null : Number(e.target.value) });

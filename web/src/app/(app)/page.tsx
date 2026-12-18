@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { NeedAccount, useApp } from '@/components/AppShell';
+import { NoAccount, useApp } from '@/components/AppShell';
 import { BalanceChart, DailyBars, PnlBars } from '@/components/charts';
 import { Card, Stat } from '@/components/ui';
 import { api, type Analysis, type Today } from '@/lib/api';
@@ -18,7 +18,7 @@ const RULE_NAMES: Record<string, string> = {
 };
 
 export default function Dashboard() {
-  const { account, accounts, timeZone } = useApp();
+  const { account, timeZone } = useApp();
   const [data, setData] = useState<{ a: Analysis; t: Today } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +37,7 @@ export default function Dashboard() {
     };
   }, [account]);
 
-  if (!account) return accounts.length ? null : <NeedAccount />;
+  if (!account) return <NoAccount />;
   if (error) return <p className="text-rose-300">{error}</p>;
   if (!data) return <p className="text-slate-400">Loading…</p>;
 

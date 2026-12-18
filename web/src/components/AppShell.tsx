@@ -8,7 +8,9 @@ import { api, type Account, type Rules } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 
 interface Ctx {
-  session: Session;
+  /** True once sign-in is confirmed and accounts have loaded. */
+  ready: boolean;
+  session: Session | null;
   accounts: Account[];
   account: Account | null;
   selectAccount: (id: string) => void;
@@ -45,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [accountId, setAccountId] = useState<string | null>(null);
   const [rules, setRules] = useState<Rules | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const sb = supabase();
@@ -69,7 +72,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           });
           setError(null);
         })
-        .catch((e: Error) => setError(e.message)),
+        .catch((e: Error) => setError(e.message))
+        .finally(() => setLoaded(true)),
     [],
   );
 
@@ -84,16 +88,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     safeSet(ACCOUNT_KEY, id);
   };
 
-  if (!session) {
-    return <div className="flex flex-1 items-center justify-center text-slate-400">Loading…</div>;
-  }
-
+  // Always render {children}: pages show their own loading state until `ready`.
+  // (Next.js validates every page for instant navigation and flags layouts that drop them.)
+  const ready = !!session && loaded;
   const account = accounts.find((a) => a.id === accountId) ?? null;
 
   return (
     <AppCtx.Provider
       value={{
-        session,
+        ready,
+        session: session ?? null,
         accounts,
         account,
         selectAccount,
@@ -122,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            {accounts.length > 0 && (
+            {ready && accounts.length > 0 && (
               <select
                 aria-label="Account"
                 value={accountId ?? ''}
@@ -136,12 +140,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ))}
               </select>
             )}
-            <button
-              onClick={() => supabase().auth.signOut()}
-              className="text-sm text-slate-400 hover:text-slate-100"
-            >
-              Sign out
-            </button>
+            {session && (
+              <button onClick={() => supabase().auth.signOut()} className="text-sm text-slate-400 hover:text-slate-100">
+                Sign out
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -151,6 +154,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
     </AppCtx.Provider>
   );
+}
+
+export function Loading() {
+  return <p className="text-slate-400">Loading…</p>;
+}
+
+/** For pages that need an account: loading, or a prompt to add the first one. */
+export function NoAccount() {
+  const { ready } = useApp();
+  return ready ? <NeedAccount /> : <Loading />;
 }
 
 /** Shown by pages that need an account when none exists yet. */

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { NeedAccount, useApp } from '@/components/AppShell';
+import { NoAccount, useApp } from '@/components/AppShell';
 import { Card, Field, buttonCls, inputCls } from '@/components/ui';
 import { ApiError, api } from '@/lib/api';
 import { localInputToIso } from '@/lib/format';
@@ -22,13 +22,13 @@ const empty = {
 };
 
 export default function NewTradePage() {
-  const { account, accounts, timeZone } = useApp();
+  const { account, timeZone } = useApp();
   const router = useRouter();
   const [f, setF] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!account) return accounts.length ? null : <NeedAccount />;
+  if (!account) return <NoAccount />;
 
   const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.value });

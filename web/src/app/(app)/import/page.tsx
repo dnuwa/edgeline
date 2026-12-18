@@ -1,18 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { NeedAccount, useApp } from '@/components/AppShell';
+import { NoAccount, useApp } from '@/components/AppShell';
 import { Card, buttonCls } from '@/components/ui';
 import { api, type ImportResult } from '@/lib/api';
 
 export default function ImportPage() {
-  const { account, accounts } = useApp();
+  const { account } = useApp();
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (!account) return accounts.length ? null : <NeedAccount />;
+  if (!account) return <NoAccount />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

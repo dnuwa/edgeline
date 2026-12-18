@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useApp } from '@/components/AppShell';
+import { Loading, useApp } from '@/components/AppShell';
 import { Card, Field, buttonCls, ghostButtonCls, inputCls } from '@/components/ui';
 import { ApiError, api, type Account, type AccountInput } from '@/lib/api';
 import { money } from '@/lib/format';
@@ -47,10 +47,12 @@ const fromForm = (f: Form): AccountInput => ({
 });
 
 export default function AccountsPage() {
-  const { accounts, reloadAccounts, selectAccount } = useApp();
+  const { ready, accounts, reloadAccounts, selectAccount } = useApp();
   const [chosen, setEditing] = useState<Account | 'new' | null>(null);
   // With no accounts yet, open the new-account form straight away.
-  const editing = chosen ?? (accounts.length === 0 ? 'new' : null);
+  const editing = chosen ?? (ready && accounts.length === 0 ? 'new' : null);
+
+  if (!ready) return <Loading />;
 
   return (
     <div className="max-w-3xl space-y-4">
