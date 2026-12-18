@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+
+# MetaTrader build output
+*.ex5
+*.ex4
