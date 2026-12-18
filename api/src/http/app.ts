@@ -11,7 +11,8 @@ import { sessionOf } from '../domain/sessions.js';
 import { todayStatus } from '../domain/today.js';
 import { holdMinutes, netPnl, type Trade } from '../domain/types.js';
 import { parseTradesCsv } from '../import/csv.js';
-import { decodeUpload, looksLikeMt5Report, parseMt5Report } from '../import/mt5Report.js';
+import { decodeUpload, looksLikeMt5Report, parseMt5Report, parseMt5Rows } from '../import/mt5Report.js';
+import { isZip, readXlsxRows } from '../import/xlsx.js';
 import { parseBrokerTime } from '../import/time.js';
 import { requireUser, type AuthedRequest, type TokenVerifier } from './auth.js';
 import { AccountInput, IngestInput, RangeQuery, TradeInput, TradePatch } from './schemas.js';
@@ -134,10 +135,24 @@ export function createApp({ repo, verify, corsOrigins, logger }: AppDeps) {
   api.post('/accounts/:accountId/import', upload.single('file'), async (req, res) => {
     const a = await account(req);
     if (!req.file) throw new HttpError(400, 'Attach a file in the "file" field');
-    const text = decodeUpload(req.file.buffer);
     const opts = { accountId: a.id, serverUtcOffsetMinutes: a.serverUtcOffsetMinutes };
-    const format = looksLikeMt5Report(text) ? 'mt5-html' : 'csv';
-    const parsed = format === 'mt5-html' ? parseMt5Report(text, opts) : parseTradesCsv(text, opts);
+    let format: 'mt5-xlsx' | 'mt5-html' | 'csv';
+    let parsed;
+    if (isZip(req.file.buffer)) {
+      // An Excel workbook, whatever the file is called (MT5 can save .xlsx reports)
+      format = 'mt5-xlsx';
+      let rows: string[][];
+      try {
+        rows = readXlsxRows(req.file.buffer);
+      } catch (e) {
+        throw new HttpError(400, `Couldn't read this Excel file: ${(e as Error).message}`);
+      }
+      parsed = parseMt5Rows(rows, opts);
+    } else {
+      const text = decodeUpload(req.file.buffer);
+      format = looksLikeMt5Report(text) ? 'mt5-html' : 'csv';
+      parsed = format === 'mt5-html' ? parseMt5Report(text, opts) : parseTradesCsv(text, opts);
+    }
     const saved = await repo.upsertTrades(uid(req), parsed.trades);
     res.json({ format, ...saved, errors: parsed.errors });
   });

@@ -129,7 +129,7 @@ export interface Rules {
 }
 
 export interface ImportResult {
-  format: 'csv' | 'mt5-html';
+  format: 'csv' | 'mt5-html' | 'mt5-xlsx';
   inserted: number;
   updated: number;
   errors: { row: number; message: string }[];

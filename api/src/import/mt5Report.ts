@@ -19,22 +19,42 @@ export const looksLikeMt5Report = (text: string) =>
   /<html/i.test(text) && /Positions/.test(text) && /(Trade History Report|Report)/i.test(text);
 
 /**
- * Parses the "Positions" table of an MT5 Trade History Report (Toolbox > History >
- * right-click > Report > HTML). Each row there is one closed position with open and
- * close time, which is exactly what Edgeline stores.
+ * Parses the "Positions" table of an MT5 Trade History Report saved as HTML
+ * (Toolbox > History > right-click > Report > HTML).
  */
 export function parseMt5Report(
   html: string,
   opts: { accountId: string; serverUtcOffsetMinutes: number },
 ): ImportResult {
-  const root = parse(html);
-  const rows = root.querySelectorAll('tr').map((tr) =>
-    tr
-      .querySelectorAll('td, th')
-      .filter((c) => !/\bhidden\b/.test(c.getAttribute('class') ?? ''))
-      .map((c) => c.text.replace(/\u00a0/g, ' ').trim()),
-  );
+  const rows = parse(html)
+    .querySelectorAll('tr')
+    .map((tr) =>
+      tr
+        .querySelectorAll('td, th')
+        .filter((c) => !/\bhidden\b/.test(c.getAttribute('class') ?? ''))
+        .map((c) => c.text.replace(/\u00a0/g, ' ').trim()),
+    );
+  return parseMt5Rows(rows, opts);
+}
 
+/** Excel stores some dates as day numbers since 1899-12-30; turn those into MT5-style text. */
+function excelSerialToText(v: string) {
+  if (!/^\d{5}(\.\d+)?$/.test(v)) return v;
+  const d = new Date(Math.round((Number(v) - 25569) * 86400) * 1000);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+}
+
+/**
+ * Reads the "Positions" section from an MT5 report already split into rows of cells
+ * (from the HTML or the Excel version). Each row there is one closed position with
+ * open and close time, which is exactly what Edgeline stores.
+ */
+export function parseMt5Rows(
+  input: string[][],
+  opts: { accountId: string; serverUtcOffsetMinutes: number },
+): ImportResult {
+  const rows = input.map((r) => r.map((c) => (c ?? '').toString().trim()));
   const start = rows.findIndex((r) => r.filter(Boolean).length === 1 && r.find(Boolean)!.toLowerCase() === 'positions');
   if (start < 0) return { trades: [], errors: [{ row: 0, message: 'No "Positions" section found in this report' }] };
 
@@ -83,8 +103,8 @@ export function parseMt5Report(
         symbol: r[c.symbol].toUpperCase(),
         side: parseSide(type),
         volume,
-        openTime: parseBrokerTime(r[c.openTime], opts.serverUtcOffsetMinutes),
-        closeTime: parseBrokerTime(r[c.closeTime], opts.serverUtcOffsetMinutes),
+        openTime: parseBrokerTime(excelSerialToText(r[c.openTime]), opts.serverUtcOffsetMinutes),
+        closeTime: parseBrokerTime(excelSerialToText(r[c.closeTime]), opts.serverUtcOffsetMinutes),
         openPrice: parseNumber(r[c.openPrice]),
         closePrice: parseNumber(r[c.closePrice]),
         commission: c.commission >= 0 ? parseNumber(r[c.commission]) : 0,
