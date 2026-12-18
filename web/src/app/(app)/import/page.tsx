@@ -5,6 +5,8 @@ import { NoAccount, useApp } from '@/components/AppShell';
 import { Card, buttonCls } from '@/components/ui';
 import { api, type ImportResult } from '@/lib/api';
 
+const FORMAT_NAMES = { 'mt5-html': ' (MT5 report, HTML)', 'mt5-xlsx': ' (MT5 report, Excel)', csv: ' (CSV)' } as const;
+
 export default function ImportPage() {
   const { account } = useApp();
   const [file, setFile] = useState<File | null>(null);
@@ -36,7 +38,7 @@ export default function ImportPage() {
         <form onSubmit={submit} className="space-y-4">
           <input
             type="file"
-            accept=".csv,.htm,.html,text/csv,text/html"
+            accept=".csv,.htm,.html,.xlsx,text/csv,text/html,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="block w-full text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-slate-100"
           />
@@ -49,7 +51,7 @@ export default function ImportPage() {
           <div className="mt-4 space-y-2 text-sm">
             <p className="text-emerald-300">
               {result.inserted} new trades, {result.updated} already there and updated
-              {result.format === 'mt5-html' ? ' (MT5 report)' : ' (CSV)'}.
+              {FORMAT_NAMES[result.format]}.
             </p>
             {result.errors.length > 0 && (
               <div className="rounded-md bg-rose-950 p-3 text-rose-200">
@@ -72,7 +74,8 @@ export default function ImportPage() {
         <ul className="list-disc space-y-2 pl-5 text-sm text-slate-300">
           <li>
             <strong>MT5 report:</strong> in MetaTrader 5, open the Toolbox, go to <em>History</em>, right-click,
-            choose <em>Report</em> and save it as HTML. Edgeline reads its Positions table.
+            choose <em>Report</em> and save it as Excel or HTML. Upload the file as it is: Edgeline reads its
+            Positions table, even if the file name ends in .csv.
           </li>
           <li>
             <strong>CSV:</strong> needs columns for symbol, type (buy/sell), open time, close time and profit. Lots,
