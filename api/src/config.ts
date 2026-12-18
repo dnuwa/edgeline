@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const Env = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** Any value is accepted (some machines set NODE_ENV globally); only "production" changes behaviour. */
+  NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().default(4000),
   /** Postgres connection string (Supabase: Project Settings > Database > Connection string, "Session pooler"). */
   DATABASE_URL: z.string().min(1),
