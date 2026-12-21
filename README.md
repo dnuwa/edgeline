@@ -53,7 +53,7 @@ npm run migrate             # creates tables and security policies
 ```bash
 cd api
 npm run dev                 # http://localhost:4000/health
-npm test                    # 32 tests, including SQL against an in-process Postgres
+npm test                    # includes SQL against an in-process Postgres
 ```
 
 ### 3. Web
@@ -70,6 +70,25 @@ Create an account in the app, add a trading account under **Accounts**, then imp
 ### Demo without a database
 
 `cd api && npm run demo` starts the API in memory with the 114 sample trades and accepts the token `demo`. For local previews only.
+
+## Deploy on Vercel
+
+Two Vercel projects from this repo, one per folder.
+
+**API** (Root Directory: `api`, Framework Preset: Express). Vercel uses `api/src/server.ts`, which default-exports the app. Leave Build and Output settings empty. Environment variables:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | Supabase **Transaction pooler** URI (port 6543) |
+| `SUPABASE_URL` | `https://<project>.supabase.co` |
+| `CORS_ORIGINS` | the web app's address, e.g. `https://edgeline.vercel.app` |
+| `NODE_ENV` | `production` |
+
+Run `npm run migrate` from your machine before the first deploy and after adding a migration; Vercel does not run it.
+
+**Web** (Root Directory: `web`). Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_API_URL` (the API project's address).
+
+To deploy a fix, push and let Vercel build the new commit. "Redeploy" on an old deployment rebuilds that old commit.
 
 ## MT5 add-on
 

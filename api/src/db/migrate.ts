@@ -4,9 +4,11 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
-const dir = new URL('../../db/migrations/', import.meta.url);
+// fileURLToPath, not URL.pathname: pathname gives "/d:/..." which breaks on Windows.
+const dir = fileURLToPath(new URL('../../db/migrations/', import.meta.url));
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.error('DATABASE_URL is not set');
@@ -23,7 +25,7 @@ try {
     if (done.has(f)) continue;
     console.log(`applying ${f}`);
     await client.query('begin');
-    await client.query(readFileSync(join(dir.pathname, f), 'utf8'));
+    await client.query(readFileSync(join(dir, f), 'utf8'));
     await client.query('insert into schema_migrations (name) values ($1)', [f]);
     await client.query('commit');
   }

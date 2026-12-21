@@ -1,4 +1,8 @@
-import express from 'express';
+// Entrypoint for both local runs (`npm run dev` / `npm start`) and Vercel.
+//
+// Vercel finds this file by name (src/server.ts) and accepts it only if its source text imports
+// "express" (a plain text match, so the type import below is enough). Keep that import here.
+import type { Express } from 'express';
 import pg from 'pg';
 import { pinoHttp } from 'pino-http';
 import { loadConfig, sslOptions } from './config.js';
@@ -9,11 +13,7 @@ import { createApp } from './http/app.js';
 const cfg = loadConfig();
 const pool = new pg.Pool({ connectionString: cfg.DATABASE_URL, ssl: sslOptions(cfg), max: 5 });
 
-// Vercel uses this file as the entrypoint: it must import express (as a value, not only a type)
-// and default-export the app. So the real app is mounted inside a top-level express() here.
-const app = express();
-app.disable('x-powered-by');
-app.use(createApp({
+const app: Express = createApp({
   repo: new PgRepo(pool),
   verify: supabaseVerifier(cfg.SUPABASE_URL, cfg.SUPABASE_JWT_SECRET),
   corsOrigins: cfg.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
@@ -22,11 +22,12 @@ app.use(createApp({
     redact: ['req.headers.authorization', 'req.headers.cookie'],
     level: cfg.NODE_ENV === 'production' ? 'info' : 'debug',
   }),
-}));
+});
 
+// Vercel serves the default export itself.
 export default app;
 
-// On Vercel the platform serves the exported app; locally we listen ourselves.
+// Locally (and on any normal Node host) we listen ourselves.
 if (!process.env.VERCEL) {
   const server = app.listen(cfg.PORT, () => console.log(`Edgeline API listening on :${cfg.PORT}`));
   const shutdown = () => server.close(() => pool.end().then(() => process.exit(0)));
