@@ -81,12 +81,11 @@ Two Vercel projects from this repo, one per folder.
 |---|---|
 | `DATABASE_URL` | Supabase **Transaction pooler** URI (port 6543) |
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
-| `CORS_ORIGINS` | the web app's address, e.g. `https://edgeline.vercel.app` |
 | `NODE_ENV` | `production` |
 
 Run `npm run migrate` from your machine before the first deploy and after adding a migration; Vercel does not run it.
 
-**Web** (Root Directory: `web`). Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_API_URL` (the API project's address).
+**Web** (Root Directory: `web`). Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `API_URL` (the API project's address, e.g. `https://edgeline-api.vercel.app`). The web app forwards `/api/*` to it, so the browser never calls the API directly: no `CORS_ORIGINS` setup is needed, and preview deployments work.
 
 To deploy a fix, push and let Vercel build the new commit. "Redeploy" on an old deployment rebuilds that old commit.
 

@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 
-const BASE = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+// Same-origin path; next.config.ts forwards /api/* to the API (see API_URL there).
+const BASE = '/api';
 
 export type SessionKey = 'asian' | 'london' | 'overlap' | 'ny' | 'late';
 
