@@ -75,7 +75,7 @@ Create an account in the app, add a trading account under **Accounts**, then imp
 
 Two Vercel projects from this repo, one per folder.
 
-**API** (Root Directory: `api`, Framework Preset: Express). Vercel uses `api/src/server.mts`, which default-exports the app. Leave Build and Output settings empty. Environment variables:
+**API** (Root Directory: `api`, Framework Preset: Express). Vercel uses `api/src/server.mts`, which default-exports the app. Leave Build and Output settings empty. `npm run build` only typechecks: if it wrote a compiled server to `dist/`, Vercel would deploy that folder without `node_modules` and crash. Environment variables:
 
 | Name | Value |
 |---|---|

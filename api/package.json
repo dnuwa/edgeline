@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/server.mts",
-    "build": "tsc -p tsconfig.json",
-    "start": "node --env-file-if-exists=.env dist/server.mjs",
+    "build": "tsc -p tsconfig.json --noEmit",
+    "start": "tsx --env-file-if-exists=.env src/server.mts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",

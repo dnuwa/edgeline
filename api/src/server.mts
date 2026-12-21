@@ -2,8 +2,11 @@
 //
 // Vercel finds this file by name (src/server.mts) and accepts it only if its source text imports
 // "express" (a plain text match). Keep that import here.
-// It is .mts, not .ts, so it always runs as an ES module: as server.ts, Vercel emitted server.js
-// without "type": "module" beside it, and Node crashed with "Cannot use import statement".
+// .mts makes it an ES module regardless of package.json.
+//
+// Vercel bundles this file from source. `npm run build` must NOT write dist/, build/ or output/:
+// if it finds a compiled server there, Vercel deploys only that folder (no package.json,
+// no node_modules) and every request crashes.
 import express, { type Express } from 'express';
 import pg from 'pg';
 import { pinoHttp } from 'pino-http';
